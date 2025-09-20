@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura das Tabuadas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 800px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header {
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #1a2a6c;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .subtitle {
+            color: #b21f1f;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+        
+        .score, .level, .coins, .lives {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .game-area {
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            min-height: 300px;
+        }
+        
+        .level-info {
+            font-size: 1.3rem;
+            color: #1a2a6c;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .scenario {
+            font-size: 1.2rem;
+            color: #333;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #e6f7ff;
+            border-radius: 10px;
+        }
+        
+        .question {
+            font-size: 2.2rem;
+            color: #1a2a6c;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-area {
+            margin: 20px 0;
+        }
+        
+        .answer-input {
+            font-size: 1.8rem;
+            padding: 10px 20px;
+            border: 3px solid #1a2a6c;
+            border-radius: 10px;
+            text-align: center;
+            width: 150px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .option {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .option:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .feedback {
+            font-size: 1.5rem;
+            margin: 15px 0;
+            min-height: 40px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .correct {
+            color: #2e7d32;
+            background-color: #e8f5e9;
+            animation: pulse 0.5s;
+        }
+        
+        .incorrect {
+            color: #c62828;
+            background-color: #ffebee;
+            animation: shake 0.5s;
+        }
+        
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #1a2a6c;
+        }
+        
+        .progress-bar {
+            height: 20px;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        #start-screen {
+            display: block;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin: 15px 5px;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .reward-notification {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 215, 0, 0.9);
+            color: #1a2a6c;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            display: none;
+        }
+        
+        .shop-item {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .shop-item button {
+            background: #1a2a6c;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            background: #fdbb2d;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .heart {
+            color: #ff5252;
+            font-size: 1.5rem;
+            margin: 0 2px;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+            100% { transform: translateX(0); }
+        }
+        
+        @keyframes coin {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        
+        .coin-animation {
+            position: absolute;
+            font-size: 2rem;
+            animation: coin 1s forwards;
+            z-index: 10;
+        }
+        
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .question {
+                font-size: 1.8rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .answer-input {
+                font-size: 1.5rem;
+                width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Tela Inicial -->
+        <div id="start-screen" class="screen">
+            <div class="header">
+                <h1>Aventura das Tabuadas</h1>
+                <div class="subtitle">Desafie seu raciocínio com as tabuadas do 2 ao 9!</div>
+            </div>
+            
+            <div class="avatar">🧠</div>
+            
+            <div class="scenario">
+                <p>Você é um explorador matemático em uma missão para desvendar os segredos das tabuadas. Resolva os desafios para avançar e coletar recompensas!</p>
+            </div>
+            
+            <div class="level-info">Modos de Jogo Disponíveis:</div>
+            
+            <div class="options">
+                <div class="option" onclick="startGame('basic')">Tabuadas Básicas</div>
+                <div class="option" onclick="startGame('triple')">Desafio Triplo</div>
+                <div class="option" onclick="startGame('adventure')">Aventura Completa</div>
+                <div class="option" onclick="showShop()">Loja de Recompensas</div>
+            </div>
+        </div>
+        
+        <!-- Tela de Jogo -->
+        <div id="game-screen" class="screen">
+            <div class="stats">
+                <div class="score">Pontos: <span id="score">0</span></div>
+                <div class="level">Fase: <span id="level">1</span></div>
+                <div class="coins">Moedas: <span id="coins">0</span> 🪙</div>
+                <div class="lives">Vidas: <span id="lives">❤️❤️❤️</span></div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-label">
+                    <span>Progresso</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress" class="progress"></div>
+                </div>
+            </div>
+            
+            <div class="game-area">
+                <div class="level-info" id="level-info">Fase 1: Tabuadas Básicas</div>
+                
+                <div class="scenario" id="scenario">
+                    Um mestre matemático te desafia: resolva esta conta para avançar para a próxima fase!
+                </div>
+                
+                <div id="question" class="question">6 x 7 = ?</div>
+                
+                <div class="input-area">
+                    <input type="number" id="answer-input" class="answer-input" placeholder="Resposta">
+                    <button onclick="checkAnswer()" class="btn">Responder</button>
+                </div>
+                
+                <div id="feedback" class="feedback"></div>
+            </div>
+            
+            <button onclick="showShop()" class="btn">Loja de Recompensas</button>
+            <button onclick="endGame()" class="btn">Voltar ao Início</button>
+        </div>
+        
+        <!-- Tela de Loja -->
+        <div id="shop-screen" class="screen">
+            <h2>🛒 Loja de Recompensas</h2>
+            <div class="stats">
+                <div class="coins">Suas moedas: <span id="shop-coins">0</span> 🪙</div>
+            </div>
+            
+            <div class="shop-item">
+                <div>
+                    <h3>Dica de Resposta</h3>
+                    <p>Revela a resposta correta em uma questão difícil</p>
+                </div>
+                <button onclick="buyHint()">10 🪙</button>
+            </div>
+            
+            <div class="shop-item">
+                <div>
+                    <h3>Vida Extra</h3>
+                    <p>Adiciona uma vida ao seu personagem</p>
+                </div>
+                <button onclick="buyLife()">15 🪙</button>
+            </div>
+            
+            <div class="shop-item">
+                <div>
+                    <h3>Pulo de Fase</h3>
+                    <p>Avança para a próxima fase imediatamente</p>
+                </div>
+                <button onclick="buySkip()">25 🪙</button>
+            </div>
+            
+            <button onclick="showGame()" class="btn">Voltar ao Jogo</button>
+        </div>
+        
+        <!-- Tela de Recompensa -->
+        <div id="reward-screen" class="screen">
+            <h2>🎉 Parabéns! 🎉</h2>
+            <div class="question">Você completou a fase <span id="reward-level">1</span>!</div>
+            <div id="reward-message" class="feedback">Recompensa: 10 moedas</div>
+            <div id="special-reward" class="feedback" style="display:none;"></div>
+            <button onclick="nextLevel()" class="btn">Próxima Fase</button>
+        </div>
+        
+        <!-- Notificação de Recompensa -->
+        <div id="reward-notification" class="reward-notification">
+            <div id="reward-text">+10 Moedas!</div>
+            <div>🪙🪙🪙</div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos do DOM
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const shopScreen = document.getElementById('shop-screen');
+        const rewardScreen = document.getElementById('reward-screen');
+        const questionElement = document.getElementById('question');
+        const scoreElement = document.getElementById('score');
+        const levelElement = document.getElementById('level');
+        const coinsElement = document.getElementById('coins');
+        const shopCoinsElement = document.getElementById('shop-coins');
+        const levelInfoElement = document.getElementById('level-info');
+        const scenarioElement = document.getElementById('scenario');
+        const feedbackElement = document.getElementById('feedback');
+        const answerInput = document.getElementById('answer-input');
+        const progressBar = document.getElementById('progress');
+        const progressPercent = document.getElementById('progress-percent');
+        const livesElement = document.getElementById('lives');
+        const rewardNotification = document.getElementById('reward-notification');
+        const rewardText = document.getElementById('reward-text');
+        const rewardLevel = document.getElementById('reward-level');
+        const rewardMessage = document.getElementById('reward-message');
+        const specialReward = document.getElementById('special-reward');
+        
+        // Variáveis do jogo
+        let score = 0;
+        let coins = 0;
+        let currentLevel = 1;
+        let lives = 3;
+        let currentQuestion;
+        let correctAnswers = 0;
+        let questionsInLevel = 5;
+        let questionsAnswered = 0;
+        let gameActive = true;
+        let gameMode = 'basic';
+        
+        // Cenários para cada fase
+        const scenarios = [
+            "Um mestre matemático te desafia: resolva esta conta para avançar!",
+            "Você encontrou um baú trancado. A chave é o resultado desta multiplicação!",
+            "Para cruzar a ponte, você deve resolver este desafio matemático!",
+            "Um dragão exige que você resolva esta conta para passar!",
+            "O feiticeiro das tabuadas te desafia. Mostre seu conhecimento!",
+            "Para abrir o portal dimensional, resolva esta operação matemática!",
+            "Os guardiões do templo exigem que você prove suas habilidades!",
+            "O quebra-cabeça final requer o resultado desta multiplicação!",
+            "O rei da matemática te desafia. Mostre que você é digno!",
+            "O desafio supremo das tabuadas. Você está preparado?"
+        ];
+        
+        // Funções de inicialização
+        function startGame(mode) {
+            gameMode = mode;
+            score = 0;
+            coins = 0;
+            currentLevel = 1;
+            lives = 3;
+            correctAnswers = 0;
+            questionsAnswered = 0;
+            gameActive = true;
+            
+            updateStats();
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            updateLevelInfo();
+            
+            showGame();
+            nextQuestion();
+        }
+        
+        function showGame() {
+            startScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            shopScreen.style.display = 'none';
+            rewardScreen.style.display = 'none';
+            
+            // Focar no input de resposta
+            setTimeout(() => {
+                answerInput.focus();
+            }, 100);
+        }
+        
+        function showShop() {
+            startScreen.style.display = 'none';
+            gameScreen.style.display = 'none';
+            shopScreen.style.display = 'block';
+            rewardScreen.style.display = 'none';
+            shopCoinsElement.textContent = coins;
+        }
+        
+        function showReward() {
+            startScreen.style.display = 'none';
+            gameScreen.style.display = 'none';
+            shopScreen.style.display = 'none';
+            rewardScreen.style.display = 'block';
+            
+            rewardLevel.textContent = currentLevel;
+            const coinsEarned = currentLevel * 10;
+            rewardMessage.textContent = `Recompensa: ${coinsEarned} moedas`;
+            
+            // Recompensa especial a cada 3 níveis
+            if (currentLevel % 3 === 0) {
+                specialReward.style.display = 'block';
+                specialReward.textContent = `Recompensa especial: ${currentLevel * 5} moedas extras!`;
+            } else {
+                specialReward.style.display = 'none';
+            }
+        }
+        
+        function endGame() {
+            startScreen.style.display = 'block';
+            gameScreen.style.display = 'none';
+            shopScreen.style.display = 'none';
+            rewardScreen.style.display = 'none';
+        }
+        
+        function nextQuestion() {
+            feedbackElement.textContent = '';
+            feedbackElement.className = 'feedback';
+            answerInput.value = '';
+            
+            currentQuestion = generateQuestion();
+            questionElement.textContent = currentQuestion.text;
+            
+            // Atualizar cenário
+            const scenarioIndex = Math.min(currentLevel - 1, scenarios.length - 1);
+            scenarioElement.textContent = scenarios[scenarioIndex];
+            
+            questionsAnswered++;
+            updateProgressBar();
+        }
+        
+        function generateQuestion() {
+            let text, answer;
+            
+            if (gameMode === 'basic' || (gameMode === 'adventure' && currentLevel <= 5)) {
+                // Tabuadas básicas (2-9)
+                const table = Math.floor(Math.random() * 8) + 2; // 2-9
+                const multiplier = Math.floor(Math.random() * 10) + 1; // 1-10
+                answer = table * multiplier;
+                text = `${table} × ${multiplier} = ?`;
+            } 
+            else if (gameMode === 'triple' || (gameMode === 'adventure' && currentLevel > 5)) {
+                // Tabuadas triplas (ex: 3x3x3)
+                const num1 = Math.floor(Math.random() * 8) + 2; // 2-9
+                const num2 = Math.floor(Math.random() * 8) + 2; // 2-9
+                const num3 = Math.floor(Math.random() * 5) + 2; // 2-6
+                answer = num1 * num2 * num3;
+                text = `${num1} × ${num2} × ${num3} = ?`;
+            }
+            
+            return { text, answer };
+        }
+        
+        function checkAnswer() {
+            if (!gameActive) return;
+            
+            const userAnswer = parseInt(answerInput.value);
+            
+            if (isNaN(userAnswer)) {
+                feedbackElement.textContent = 'Digite um número válido!';
+                feedbackElement.className = 'feedback incorrect';
+                return;
+            }
+            
+            const isCorrect = userAnswer === currentQuestion.answer;
+            
+            if (isCorrect) {
+                // Resposta correta
+                feedbackElement.textContent = 'Correto! +10 pontos 🎉';
+                feedbackElement.className = 'feedback correct';
+                
+                score += 10;
+                correctAnswers++;
+                createCoinAnimation();
+            } else {
+                // Resposta incorreta
+                feedbackElement.textContent = `Incorreto! A resposta era ${currentQuestion.answer}.`;
+                feedbackElement.className = 'feedback incorrect';
+                
+                lives--;
+                updateLives();
+                
+                if (lives <= 0) {
+                    endGame();
+                    return;
+                }
+            }
+            
+            updateStats();
+            
+            if (questionsAnswered >= questionsInLevel) {
+                completeLevel();
+            } else {
+                setTimeout(nextQuestion, 1500);
+            }
+        }
+        
+        function completeLevel() {
+            gameActive = false;
+            
+            const baseReward = currentLevel * 10;
+            let bonusReward = 0;
+            
+            // Bônus por desempenho (acima de 80% de acertos)
+            const accuracy = (correctAnswers / questionsInLevel) * 100;
+            if (accuracy >= 80) {
+                bonusReward = Math.floor(accuracy / 10);
+            }
+            
+            // Recompensa especial a cada 3 níveis
+            if (currentLevel % 3 === 0) {
+                bonusReward += currentLevel * 5;
+            }
+            
+            const totalReward = baseReward + bonusReward;
+            coins += totalReward;
+            
+            // Mostrar notificação de recompensa
+            rewardText.textContent = `+${totalReward} Moedas!`;
+            rewardNotification.style.display = 'block';
+            
+            setTimeout(() => {
+                rewardNotification.style.display = 'none';
+                showReward();
+            }, 1500);
+            
+            updateStats();
+        }
+        
+        function nextLevel() {
+            currentLevel++;
+            questionsAnswered = 0;
+            correctAnswers = 0;
+            gameActive = true;
+            
+            updateStats();
+            updateLevelInfo();
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            
+            showGame();
+            nextQuestion();
+        }
+        
+        function updateLevelInfo() {
+            if (gameMode === 'basic') {
+                levelInfoElement.textContent = `Fase ${currentLevel}: Tabuadas Básicas`;
+            } else if (gameMode === 'triple') {
+                levelInfoElement.textContent = `Fase ${currentLevel}: Desafio Triplo`;
+            } else {
+                if (currentLevel <= 5) {
+                    levelInfoElement.textContent = `Fase ${currentLevel}: Tabuadas Básicas`;
+                } else {
+                    levelInfoElement.textContent = `Fase ${currentLevel}: Desafio Triplo`;
+                }
+            }
+        }
+        
+        function updateStats() {
+            scoreElement.textContent = score;
+            levelElement.textContent = currentLevel;
+            coinsElement.textContent = coins;
+            updateLives();
+        }
+        
+        function updateLives() {
+            let livesHTML = '';
+            for (let i = 0; i < 3; i++) {
+                livesHTML += i < lives ? '❤️' : '♡';
+            }
+            livesElement.innerHTML = livesHTML;
+        }
+        
+        function updateProgressBar() {
+            const progress = (questionsAnswered / questionsInLevel) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressPercent.textContent = `${Math.round(progress)}%`;
+        }
+        
+        function createCoinAnimation() {
+            const coin = document.createElement('div');
+            coin.className = 'coin-animation';
+            coin.textContent = '🪙';
+            coin.style.left = `${Math.random() * 80 + 10}%`;
+            document.querySelector('.game-area').appendChild(coin);
+            
+            setTimeout(() => {
+                coin.remove();
+            }, 1000);
+        }
+        
+        // Funções da loja
+        function buyHint() {
+            if (coins >= 10) {
+                coins -= 10;
+                alert(`Dica: A resposta é ${currentQuestion.answer}`);
+                updateStats();
+                shopCoinsElement.textContent = coins;
+            } else {
+                alert("Você não tem moedas suficientes!");
+            }
+        }
+        
+        function buyLife() {
+            if (coins >= 15) {
+                coins -= 15;
+                lives = Math.min(lives + 1, 3);
+                updateStats();
+                shopCoinsElement.textContent = coins;
+                alert("Vida extra adquirida!");
+            } else {
+                alert("Você não tem moedas suficientes!");
+            }
+        }
+        
+        function buySkip() {
+            if (coins >= 25) {
+                coins -= 25;
+                completeLevel();
+                alert("Fase pulada! Avançando para a próxima...");
+            } else {
+                alert("Você não tem moedas suficientes!");
+            }
+        }
+        
+        // Permitir responder com Enter
+        answerInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+    </script>
+</body>
+</html>
